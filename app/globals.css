@@ -106,7 +106,7 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; letter-spacing: -.05
 .filter-pill.active { border-color: var(--ink); background: var(--ink); color: #fff; }
 .filter-pill.active span { background: rgba(255,255,255,.2); }
 .board-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; align-items: start; }
-.board-card { position: relative; min-height: 221px; display: flex; flex-direction: column; border: 1px solid rgba(17,17,17,.12); border-radius: 31px; padding: 19px 20px 17px; box-shadow: 0 7px 0 rgba(17,17,17,.05); cursor: pointer; transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s; }
+.board-card { position: relative; min-height: 221px; display: flex; flex-direction: column; border: 1px solid rgba(17,17,17,.12); border-radius: 31px; padding: 19px 20px 17px; box-shadow: 0 7px 0 rgba(17,17,17,.05); transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s; }
 .board-card:hover { z-index: 2; transform: translateY(-6px) rotate(0deg) !important; box-shadow: 0 13px 0 rgba(17,17,17,.055); }
 .board-card:nth-child(4n+1) { transform: rotate(-1.2deg); }
 .board-card:nth-child(4n+2) { transform: rotate(1.2deg) translateY(7px); }
@@ -122,7 +122,8 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; letter-spacing: -.05
 .board-actions { display: flex; gap: 3px; opacity: .65; }
 .board-actions button { display: grid; width: 28px; height: 28px; place-items: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.31); }
 .board-actions button:hover { background: rgba(255,255,255,.7); opacity: 1; }
-.board-card h3 { max-width: 90%; margin: 15px 0 5px; font-size: 23px; line-height: 1.1; letter-spacing: -1.1px; }
+.board-card-open { width: fit-content; max-width: 90%; border: 0; padding: 0; margin: 15px 0 5px; background: transparent; text-align: left; }
+.board-card-open h3 { margin: 0; font-size: 23px; line-height: 1.1; letter-spacing: -1.1px; }
 .board-card-description { max-width: 95%; margin: 0; color: rgba(17,17,17,.67); font-size: 12px; line-height: 1.45; }
 .board-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 17px; }
 .board-stats { display: flex; flex-wrap: wrap; gap: 11px; color: rgba(17,17,17,.7); font-size: 10px; font-weight: 600; }
@@ -131,7 +132,7 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; letter-spacing: -.05
 .avatar-stack { display: flex; align-items: center; padding-left: 5px; }
 .avatar-mini { flex: none; display: inline-grid; width: 27px; height: 27px; place-items: center; border: 1.5px solid rgba(255,250,241,.92); border-radius: 50%; background: var(--paper); color: #222; font-size: 9px; font-weight: 800; letter-spacing: -.4px; }
 .avatar-stack .avatar-mini + .avatar-mini { margin-left: -7px; }
-.board-card-arrow { position: absolute; right: 17px; top: 52px; display: grid; width: 29px; height: 29px; place-items: center; border-radius: 50%; background: rgba(255,255,255,.42); opacity: 0; transition: opacity .18s, transform .18s; }
+.board-card-arrow { position: absolute; right: 17px; top: 52px; display: grid; width: 29px; height: 29px; place-items: center; border: 0; border-radius: 50%; padding: 0; background: rgba(255,255,255,.42); opacity: 0; transition: opacity .18s, transform .18s; }
 .board-card:hover .board-card-arrow { opacity: 1; transform: translate(2px,-2px); }
 .board-card-add { min-height: 185px; align-items: center; justify-content: center; gap: 9px; border: 1px dashed rgba(17,17,17,.33); background: rgba(255,250,241,.14); box-shadow: none; text-align: center; }
 .board-card-add:hover { background: rgba(255,250,241,.34); }
@@ -221,6 +222,7 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; letter-spacing: -.05
 .select-pill select { max-width: 112px; appearance: none; border: 0; outline: none; background: transparent; color: inherit; font-size: 11px; font-weight: 600; }
 .select-pill select option { background: var(--cream); }
 .board-add-task { flex: none; min-height: 42px; padding: 0 15px; font-size: 12px; }
+.task-search-error { max-width: 1600px; margin: -7px auto 12px; border-radius: 12px; padding: 9px 12px; background: #ffe5df; color: #9b2820; font-size: 12px; }
 .board-canvas-wrap { max-width: 1600px; margin: 0 auto; }
 .board-canvas { display: flex; align-items: flex-start; gap: 15px; overflow-x: auto; padding: 8px 5px 20px; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: rgba(17,17,17,.2) transparent; }
 .kanban-column { position: relative; flex: 0 0 306px; min-height: 510px; display: flex; flex-direction: column; border: 1px solid rgba(17,17,17,.1); border-radius: 29px; padding: 18px 13px 13px; background: #f6d971; scroll-snap-align: start; transition: box-shadow .2s, transform .2s; }
@@ -436,7 +438,7 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; letter-spacing: -.05
 .task-chart-dot { fill: #fffaf1; stroke: #111; stroke-width: 2; }
 .task-flow-bars { position: absolute; inset: auto 0 0; display: grid; height: 32px; grid-template-columns: repeat(7,1fr); align-items: end; justify-items: center; }
 .task-flow-bars span { width: 13px; max-height: 30px; border-radius: 4px 4px 0 0; background: rgba(255,250,241,.72); }
-.task-flow-bars span.active { background: repeating-linear-gradient(135deg, #151314 0 1px, transparent 1px 4px); }
+.task-flow-bars span.active { background: #151314; }
 .task-chart-caption { display: flex; justify-content: space-between; margin-top: 4px; color: #775c6e; font-size: 8px; }
 .task-chart-caption span:last-child { color: #3c2937; font-weight: 800; }
 .task-edit-form { display: flex; flex-direction: column; gap: 11px; margin-top: 15px; }
@@ -488,7 +490,7 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; letter-spacing: -.05
 
 @media (min-width: 1500px) {
   .board-card { min-height: 235px; padding: 22px 23px 19px; }
-  .board-card h3 { font-size: 26px; }
+  .board-card-open h3 { font-size: 26px; }
   .kanban-column { flex-basis: 325px; }
 }
 
@@ -536,7 +538,8 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; letter-spacing: -.05
   .filter-pill { min-height: 32px; padding: 0 10px; font-size: 11px; }
   .board-grid { grid-template-columns: 1fr; gap: 13px; padding: 2px 2px 4px; }
   .board-card { min-height: 184px; border-radius: 27px; padding: 16px 17px 14px; }
-  .board-card h3 { margin-top: 9px; font-size: 21px; }
+  .board-card-open { margin-top: 9px; }
+  .board-card-open h3 { margin-top: 0; font-size: 21px; }
   .board-card-description { font-size: 11px; }
   .board-card-footer { padding-top: 12px; }
   .board-card-arrow { opacity: 1; right: 17px; top: 48px; }

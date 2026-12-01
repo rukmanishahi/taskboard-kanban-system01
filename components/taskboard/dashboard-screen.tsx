@@ -70,12 +70,12 @@ export function DashboardScreen({ user, boards, loading, onOpenBoard, onRefresh,
           </div>
           {loading ? <div className="board-loading">Gathering your boards…</div> : visibleBoards.length ? (
             <div className="board-grid">
-              {visibleBoards.map((board, index) => <article key={board.id} className={`board-card ${boardColors[index % boardColors.length]}`} onClick={() => onOpenBoard(board.id)}>
+              {visibleBoards.map((board, index) => <article key={board.id} className={`board-card ${boardColors[index % boardColors.length]}`}>
                 <div className="board-card-top"><span className="board-kicker">{board.role === 'owner' ? 'YOUR BOARD' : 'SHARED WITH YOU'}</span>{board.role === 'owner' && <div className="board-actions"><button type="button" aria-label={`Rename ${board.name}`} onClick={(event) => startEdit(event, board)}><Pencil size={15} /></button><button type="button" aria-label={`Delete ${board.name}`} onClick={(event) => deleteBoard(event, board)}><Trash2 size={15} /></button></div>}</div>
-                <h3>{board.name}</h3>
+                <button type="button" className="board-card-open" onClick={() => onOpenBoard(board.id)}><h3>{board.name}</h3></button>
                 <p className="board-card-description">{board.description || 'A lovely place to collect your next steps.'}</p>
                 <div className="board-card-footer"><div className="board-stats"><span><span className="stat-dot" /> {board.taskCount ?? 0} tasks</span><span><UserRoundCheck size={14} /> {board.memberCount ?? 1} people</span></div><div className="avatar-stack">{(board.members ?? []).slice(0, 3).map((member) => <span key={member.id} className="avatar-mini" title={member.name}>{initials(member.name)}</span>)}{(!board.members || board.members.length === 0) && <span className="avatar-mini">{initials(user.name)}</span>}</div></div>
-                <span className="board-card-arrow"><ArrowUpRight size={17} /></span>
+                <button type="button" className="board-card-arrow" aria-label={`Open board ${board.name}`} onClick={() => onOpenBoard(board.id)}><ArrowUpRight size={17} /></button>
               </article>)}
               <button className="board-card board-card-add" type="button" onClick={() => { setEditing(null); setModalOpen(true) }}><span className="add-ring"><Plus size={22} /></span><strong>Start something<br />lovely</strong><span>Make a new board</span></button>
             </div>
