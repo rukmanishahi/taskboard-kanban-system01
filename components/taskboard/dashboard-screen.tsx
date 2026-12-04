@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Clock3, LogOut, MoreHorizontal, Pencil, Plus, Search, Sparkles, Trash2, UserRoundCheck } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Clock3, LogOut, MoreHorizontal, Pencil, Plus, Search, Trash2, UserRoundCheck } from 'lucide-react'
 import { apiRequest, initials, type Board, type MemberRole, type User } from '@/lib/taskboard-client'
 
 type BoardSummary = Pick<Board, 'id' | 'name' | 'description' | 'ownerId' | 'createdAt' | 'taskCount' | 'memberCount' | 'role'> & { members?: Board['members'] }
@@ -53,11 +53,10 @@ export function DashboardScreen({ user, boards, loading, onOpenBoard, onRefresh,
       </div>
       <div className="dashboard-hero">
         <div className="hero-copy">
-          <div className="eyebrow"><span className="tiny-spark">✳</span> YOUR SPACE TO MAKE IT HAPPEN</div>
           <h1>Your <em>boards.</em></h1>
           <p>Little plans, big ideas, and everything in between.</p>
         </div>
-        <div className="hero-doodle" aria-hidden="true"><span className="doodle-circle" /><span className="doodle-star">✳</span><span className="doodle-note">make room<br />for good things</span></div>
+        <div className="hero-doodle" aria-hidden="true" />
       </div>
       <section className="dashboard-layout">
         <div className="board-list-section">
@@ -82,13 +81,12 @@ export function DashboardScreen({ user, boards, loading, onOpenBoard, onRefresh,
           ) : <div className="empty-boards"><div className="empty-star">✳</div><h3>{filter === 'shared' ? 'No shared boards just yet' : 'Your next good idea starts here'}</h3><p>Create a board to give all those little plans a home.</p><button className="button-dark" type="button" onClick={() => { setEditing(null); setModalOpen(true) }}><Plus size={17} /> Create a board</button></div>}
         </div>
         <aside className="quick-panel">
-          <div className="quick-panel-header"><span className="quick-panel-spark">✳</span><div><p className="eyebrow">A LITTLE NUDGE</p><h2>Pick up where<br />you left off</h2></div></div>
+          <div className="quick-panel-header"><span className="quick-panel-spark">✳</span><div><h2>Pick up where<br />you left off</h2></div></div>
           <div className="quick-links">
             <button type="button" onClick={() => onQuickLink('due')}><span className="quick-icon quick-icon-pink"><Clock3 size={16} /></span><span><strong>Due soon</strong><small>See what needs a little love</small></span><span className="quick-arrow"><ArrowRight size={16} /></span></button>
             <button type="button" onClick={() => onQuickLink('mine')}><span className="quick-icon quick-icon-yellow"><UserRoundCheck size={16} /></span><span><strong>Assigned to me</strong><small>Your next little wins</small></span><span className="quick-arrow"><ArrowRight size={16} /></span></button>
             <button type="button" onClick={() => onQuickLink('recent')}><span className="quick-icon quick-icon-blue"><ArrowDownRight size={16} /></span><span><strong>Recently moved</strong><small>See what&apos;s in motion</small></span><span className="quick-arrow"><ArrowRight size={16} /></span></button>
           </div>
-          <div className="quick-footer"><Sparkles size={15} /> One thing at a time is still progress.</div>
         </aside>
       </section>
       {modalOpen && <BoardModal board={editing} onClose={() => setModalOpen(false)} onSaved={async (id) => { setModalOpen(false); await onRefresh(); onOpenBoard(id) }} />}
