@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { ArrowRight, Check, Sparkles } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 import { apiRequest, type User } from '@/lib/taskboard-client'
 
 type AuthScreenProps = { onSignedIn: (user: User) => void }
@@ -38,11 +38,9 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
       <div className="auth-art auth-art-yellow" aria-hidden="true" />
       <div className="auth-art auth-art-blue" aria-hidden="true" />
       <div className="auth-art auth-art-pink" aria-hidden="true" />
-      <div className="auth-badge"><Sparkles size={19} /><span>a little progress, a lot of joy</span></div>
       <section className="auth-content">
         <a className="brand-lockup" href="#home" aria-label="TaskBoard home"><span className="brand-mark"><Check size={18} strokeWidth={3} /></span> taskboard</a>
         <div className="auth-copy">
-          <p className="eyebrow">YOUR VERY OWN LITTLE WORKSPACE</p>
           <h1>Get things done,<br /><em>your way.</em></h1>
           <p className="auth-subtitle">A soft place to land your ideas, keep the good stuff moving, and make room for what&apos;s next.</p>
         </div>
@@ -62,7 +60,6 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
           </form>
           {!registering && <button type="button" className="demo-hint" onClick={() => { setEmail('riley@taskboard.dev'); setPassword('taskboard123') }}>Try the sample workspace <span>riley@taskboard.dev · taskboard123</span></button>}
         </div>
-        <p className="auth-footnote">Made for the small wins and the big ideas.</p>
       </section>
       <div className="auth-note" aria-hidden="true"><span>one thing<br />at a time</span><span className="note-spark">✳</span></div>
     </main>

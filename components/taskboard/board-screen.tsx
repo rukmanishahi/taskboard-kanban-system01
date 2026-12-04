@@ -32,7 +32,7 @@ export function BoardScreen({ board, user, role, onOpenTask, onRefresh, onOpenMe
   if (assignee === 'unassigned') params.set('assignee', 'unassigned')
   if (assignee.startsWith('person:')) params.set('assignee', assignee.slice('person:'.length))
   const taskKey = `/api/boards/${board.id}/tasks${params.size ? `?${params.toString()}` : ''}`
-  const { data: taskResult, isLoading: tasksLoading } = useSWR<{ tasks: Task[] }>(taskKey, swrFetcher)
+  const { data: taskResult, isLoading: tasksLoading, error: taskError } = useSWR<{ tasks: Task[] }>(taskKey, swrFetcher)
   const filteredTasks = taskResult?.tasks ?? []
 
   function getTasks(columnId: number) {
@@ -156,6 +156,7 @@ export function BoardScreen({ board, user, role, onOpenTask, onRefresh, onOpenMe
         <button className="button-dark board-add-task" type="button" onClick={onCreateTask}><Plus size={17} /> New task</button>
       </div>
     </header>
+    {taskError && <p className="task-search-error" role="alert">Tasks could not be loaded: {taskError.message}</p>}
     <div className="board-canvas-wrap">
       <section className="board-canvas" aria-label={`${board.name} Kanban board`}>
         {board.columns.map((column, index) => {

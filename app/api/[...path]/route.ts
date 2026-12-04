@@ -153,7 +153,9 @@ function taskBoardAndMember(db: DatabaseSync, taskId: number, userId: number) {
 }
 
 function isValidDate(value: unknown): value is string {
-  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`))
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const parsed = new Date(`${value}T00:00:00Z`)
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
 }
 
 async function dispatch(request: Request) {
@@ -264,7 +266,10 @@ async function dispatch(request: Request) {
         const target = db.prepare('SELECT role FROM board_members WHERE board_id = ? AND user_id = ?').get(boardId, memberId) as { role: string } | undefined
         if (!target) throw new ApiError(404, 'Board member not found.')
         if (target.role === 'owner') throw new ApiError(400, 'The board owner cannot be removed.')
-        db.prepare('DELETE FROM board_members WHERE board_id = ? AND user_id = ?').run(boardId, memberId)
+        inTransaction((tx) => {
+          tx.prepare('UPDATE tasks SET assignee_id = NULL WHERE board_id = ? AND assignee_id = ?').run(boardId, memberId)
+          tx.prepare('DELETE FROM board_members WHERE board_id = ? AND user_id = ?').run(boardId, memberId)
+        })
         return json({ ok: true })
       }
 
@@ -284,8 +289,8 @@ async function dispatch(request: Request) {
           FROM tasks t LEFT JOIN users u ON u.id = t.assignee_id WHERE t.board_id = ?`
         const query = url.searchParams.get('q')?.trim()
         if (query) {
-          sql += ' AND (t.title LIKE ? ESCAPE "\\" OR t.description LIKE ? ESCAPE "\\")'
-          const escaped = `%${query.replace(/[\\%_]/g, '\\$&')}%`
+          sql += " AND (t.title LIKE ? ESCAPE '!' OR t.description LIKE ? ESCAPE '!')"
+          const escaped = `%${query.replace(/[!%_]/g, '!$&')}%`
           filters.push(escaped, escaped)
         }
         const priority = url.searchParams.get('priority')
@@ -352,7 +357,7 @@ async function dispatch(request: Request) {
         if (!['low', 'medium', 'high'].includes(priority)) throw new ApiError(400, 'Choose low, medium, or high priority.')
         const dueDate = body.dueDate ? body.dueDate : null
         if (dueDate !== null && !isValidDate(dueDate)) throw new ApiError(400, 'Due date must be a valid date.')
-        const assigneeId = body.assigneeId === '' || body.assigneeId === undefined ? null : Number(body.assigneeId)
+        const assigneeId = body.assigneeId === '' || body.assigneeId === null || body.assigneeId === undefined ? null : Number(body.assigneeId)
         if (assigneeId !== null) {
           const allowed = db.prepare('SELECT 1 FROM board_members WHERE board_id = ? AND user_id = ?').get(boardId, assigneeId)
           if (!allowed) throw new ApiError(400, 'Assignee must be a member of this board.')
