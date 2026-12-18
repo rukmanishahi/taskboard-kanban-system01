@@ -15,6 +15,18 @@ type BoardScreenProps = {
   onCreateTask: () => void
 }
 
+function BrandFooterLogo() {
+  return (
+    <footer className="taskboard-footer-logo" aria-label="Creator signature">
+      <img
+        src="/logo-shadow.png"
+        alt="by Rukmani Shahi"
+        className="taskboard-footer-logo-img"
+      />
+    </footer>
+  )
+}
+
 export function BoardScreen({ board, user, role, onOpenTask, onRefresh, onOpenMembers, onCreateTask }: BoardScreenProps) {
   const [query, setQuery] = useState('')
   const [priority, setPriority] = useState('all')
@@ -137,55 +149,57 @@ export function BoardScreen({ board, user, role, onOpenTask, onRefresh, onOpenMe
     }
   }
 
-  return <main className="board-screen">
-    <header className="board-header">
-      <div className="board-header-top">
-        <a className="brand-lockup" href="#home" aria-label="TaskBoard home"><span className="brand-mark"><span /></span> taskboard</a>
-        <div className="board-header-actions"><span className="board-name-chip"><span className="board-name-dot" /> {board.name}</span><button className="icon-button outlined" type="button" onClick={onOpenMembers} aria-label="Manage board members"><UsersRound size={17} /></button></div>
-      </div>
-      <div className="board-title-row">
-        <div>
-          <p className="eyebrow">A LITTLE BIT AT A TIME</p>
-          <h1>{board.name.split(' ').slice(0, -1).join(' ')} <em>{board.name.split(' ').slice(-1).join(' ')}</em></h1>
+  return (
+    <main className="board-screen">
+      <header className="board-header">
+        <div className="board-header-top">
+          <a className="brand-lockup" href="#home" aria-label="TaskBoard home"><span className="brand-mark"><span /></span> taskboard</a>
+          <div className="board-header-actions"><span className="board-name-chip"><span className="board-name-dot" /> {board.name}</span><button className="icon-button outlined" type="button" onClick={onOpenMembers} aria-label="Manage board members"><UsersRound size={17} /></button></div>
         </div>
-        <div className="board-title-right"><div className="avatar-stack board-avatar-stack">{board.members.slice(0, 4).map((member) => <span key={member.id} className="avatar-mini" title={member.name}>{initials(member.name)}</span>)}</div><button type="button" className="members-link" onClick={onOpenMembers}>{board.members.length} people <ArrowUpRight size={14} /></button></div>
-      </div>
-      <div className="board-toolbar">
-        <label className="search-pill"><Search size={17} /><span className="sr-only">Search tasks</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a little something…" /></label>
-        <div className="toolbar-filters">
-          <label className="select-pill"><Settings2 size={15} /><span className="sr-only">Filter by priority</span><select aria-label="Filter by priority" value={priority} onChange={(event) => setPriority(event.target.value)}><option value="all">Any priority</option><option value="high">High priority</option><option value="medium">Medium priority</option><option value="low">Low priority</option></select><ChevronDown size={14} /></label>
-          <label className="select-pill"><UsersRound size={15} /><span className="sr-only">Filter by assignee</span><select aria-label="Filter by assignee" value={assignee} onChange={(event) => setAssignee(event.target.value)}><option value="all">Everyone</option><option value="me">My tasks</option><option value="unassigned">Unassigned</option>{board.members.filter((member) => member.id !== user.id).map((member) => <option key={member.id} value={`person:${member.id}`}>{member.name.split(' ')[0]}</option>)}</select><ChevronDown size={14} /></label>
+        <div className="board-title-row">
+          <div>
+            <p className="eyebrow">A LITTLE BIT AT A TIME</p>
+            <h1>{board.name.split(' ').slice(0, -1).join(' ')} <em>{board.name.split(' ').slice(-1).join(' ')}</em></h1>
+          </div>
+          <div className="board-title-right"><div className="avatar-stack board-avatar-stack">{board.members.slice(0, 4).map((member) => <span key={member.id} className="avatar-mini" title={member.name}>{initials(member.name)}</span>)}</div><button type="button" className="members-link" onClick={onOpenMembers}>{board.members.length} people <ArrowUpRight size={14} /></button></div>
         </div>
-        <button className="button-dark board-add-task" type="button" onClick={onCreateTask}><Plus size={17} /> New task</button>
+        <div className="board-toolbar">
+          <label className="search-pill"><Search size={17} /><span className="sr-only">Search tasks</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a little something…" /></label>
+          <div className="toolbar-filters">
+            <label className="select-pill"><Settings2 size={15} /><span className="sr-only">Filter by priority</span><select aria-label="Filter by priority" value={priority} onChange={(event) => setPriority(event.target.value)}><option value="all">Any priority</option><option value="high">High priority</option><option value="medium">Medium priority</option><option value="low">Low priority</option></select><ChevronDown size={14} /></label>
+            <label className="select-pill"><UsersRound size={15} /><span className="sr-only">Filter by assignee</span><select aria-label="Filter by assignee" value={assignee} onChange={(event) => setAssignee(event.target.value)}><option value="all">Everyone</option><option value="me">My tasks</option><option value="unassigned">Unassigned</option>{board.members.filter((member) => member.id !== user.id).map((member) => <option key={member.id} value={`person:${member.id}`}>{member.name.split(' ')[0]}</option>)}</select><ChevronDown size={14} /></label>
+          </div>
+          <button className="button-dark board-add-task" type="button" onClick={onCreateTask}><Plus size={17} /> New task</button>
+        </div>
+      </header>
+      {taskError && <p className="task-search-error" role="alert">Tasks could not be loaded: {taskError.message}</p>}
+      <div className="board-canvas-wrap">
+        <section className="board-canvas" aria-label={`${board.name} Kanban board`}>
+          {board.columns.map((column, index) => {
+            const tasks = getTasks(column.id)
+            return <article key={column.id} className={`kanban-column column-${index % 4} ${dropColumn === column.id ? 'drop-hover' : ''}`} onDragOver={(event) => { event.preventDefault(); setDropColumn(column.id) }} onDragLeave={(event) => { if (event.currentTarget === event.target) setDropColumn(null) }} onDrop={(event) => dropOnColumn(event, column)}>
+              <div className="column-top-accent" />
+              <div className="column-heading">
+                {activeRename === column.id ? <form className="rename-column-form" onSubmit={(event) => { void saveColumnName(column.id, index, event) }}><input autoFocus value={renameValue} maxLength={80} onChange={(event) => setRenameValue(event.target.value)} aria-label={`Rename ${column.name}`} /><button type="submit" aria-label="Save column name"><Check size={15} /></button><button type="button" aria-label="Cancel rename" onClick={() => setActiveRename(null)}><X size={15} /></button></form> : <><div className="column-title-wrap"><span className="column-number">{String(index + 1).padStart(2, '0')}</span><h2>{column.name}</h2><span className="column-count">{tasks.length}</span></div><div className="column-menu"><button type="button" aria-label={`Move ${column.name} left`} disabled={index === 0} onClick={() => { void reorderColumn(column, -1) }}><ChevronLeft size={15} /></button><button type="button" aria-label={`Move ${column.name} right`} disabled={index === board.columns.length - 1} onClick={() => { void reorderColumn(column, 1) }}><ChevronRight size={15} /></button><button type="button" aria-label={`Rename ${column.name}`} onClick={() => { setActiveRename(column.id); setRenameValue(column.name) }}><PencilIcon /></button>{role === 'owner' && <button type="button" aria-label={`Delete ${column.name}`} onClick={() => { void deleteColumn(column) }}><X size={15} /></button>}</div></>}
+              </div>
+              <div className="column-subline">
+                {tasks.length > 0 && <span>{`${tasks.length} little ${tasks.length === 1 ? 'step' : 'steps'}`}</span>}
+                <span className="column-progress"><i style={{ width: `${Math.min(100, tasks.length * 18)}%` }} /></span>
+              </div>
+              <div className="task-stack" onDragOver={(event) => { event.preventDefault(); setDropColumn(column.id) }} onDrop={(event) => dropOnColumn(event, column)}>
+                {tasks.map((task, taskIndex) => <TaskCard key={task.id} task={task} column={column} board={board} user={user} index={taskIndex} dragging={dragging === task.id} isDropTarget={dropColumn === column.id && dragging !== task.id} onOpen={() => onOpenTask(task)} onDragStart={(event) => startDrag(event, task)} onDragEnd={() => { setDragging(null); setDropColumn(null) }} onDragOver={(event) => { event.preventDefault(); setDropColumn(column.id) }} onDrop={(event) => dropBeforeTask(event, column.id, task)} onMove={(targetColumnId) => { void moveTask(task.id, targetColumnId, board.columns.find((item) => item.id === targetColumnId)?.tasks.length ?? 0) }} />)}
+                {!tasks.length && !tasksLoading && (query || priority !== 'all' || assignee !== 'all') && <div className="column-empty"><p>Nothing in this filter.</p></div>}
+              </div>
+              <form className="quick-add-form" onSubmit={(event) => { void createTask(column.id, event) }}><label className="sr-only" htmlFor={`quick-add-${column.id}`}>Add a task to {column.name}</label><input id={`quick-add-${column.id}`} name="title" maxLength={180} placeholder="Add a little task…" /><button type="submit" aria-label={`Add task to ${column.name}`}><Plus size={17} /></button></form>
+            </article>
+          })}
+          {addingColumn ? <form className="add-column-card" onSubmit={(event) => { void addColumn(event) }}><div className="add-column-title"><span className="add-ring"><Plus size={17} /></span><strong>A new little list</strong></div><label className="sr-only" htmlFor="new-column-name">Column name</label><input autoFocus id="new-column-name" value={columnName} maxLength={80} onChange={(event) => setColumnName(event.target.value)} placeholder="Give it a name…" /><div className="add-column-actions"><button type="button" onClick={() => { setAddingColumn(false); setColumnName('') }}>Cancel</button><button type="submit" className="button-dark">Add column</button></div></form> : <button className="add-column-button" type="button" onClick={() => setAddingColumn(true)}><span className="add-ring"><Plus size={18} /></span><strong>Add another column</strong></button>}
+        </section>
       </div>
-    </header>
-    {taskError && <p className="task-search-error" role="alert">Tasks could not be loaded: {taskError.message}</p>}
-    <div className="board-canvas-wrap">
-      <section className="board-canvas" aria-label={`${board.name} Kanban board`}>
-        {board.columns.map((column, index) => {
-          const tasks = getTasks(column.id)
-          return <article key={column.id} className={`kanban-column column-${index % 4} ${dropColumn === column.id ? 'drop-hover' : ''}`} onDragOver={(event) => { event.preventDefault(); setDropColumn(column.id) }} onDragLeave={(event) => { if (event.currentTarget === event.target) setDropColumn(null) }} onDrop={(event) => dropOnColumn(event, column)}>
-            <div className="column-top-accent" />
-            <div className="column-heading">
-              {activeRename === column.id ? <form className="rename-column-form" onSubmit={(event) => { void saveColumnName(column.id, index, event) }}><input autoFocus value={renameValue} maxLength={80} onChange={(event) => setRenameValue(event.target.value)} aria-label={`Rename ${column.name}`} /><button type="submit" aria-label="Save column name"><Check size={15} /></button><button type="button" aria-label="Cancel rename" onClick={() => setActiveRename(null)}><X size={15} /></button></form> : <><div className="column-title-wrap"><span className="column-number">{String(index + 1).padStart(2, '0')}</span><h2>{column.name}</h2><span className="column-count">{tasks.length}</span></div><div className="column-menu"><button type="button" aria-label={`Move ${column.name} left`} disabled={index === 0} onClick={() => { void reorderColumn(column, -1) }}><ChevronLeft size={15} /></button><button type="button" aria-label={`Move ${column.name} right`} disabled={index === board.columns.length - 1} onClick={() => { void reorderColumn(column, 1) }}><ChevronRight size={15} /></button><button type="button" aria-label={`Rename ${column.name}`} onClick={() => { setActiveRename(column.id); setRenameValue(column.name) }}><PencilIcon /></button>{role === 'owner' && <button type="button" aria-label={`Delete ${column.name}`} onClick={() => { void deleteColumn(column) }}><X size={15} /></button>}</div></>}
-            </div>
-            <div className="column-subline">
-              {tasks.length > 0 && <span>{`${tasks.length} little ${tasks.length === 1 ? 'step' : 'steps'}`}</span>}
-              <span className="column-progress"><i style={{ width: `${Math.min(100, tasks.length * 18)}%` }} /></span>
-            </div>
-            <div className="task-stack" onDragOver={(event) => { event.preventDefault(); setDropColumn(column.id) }} onDrop={(event) => dropOnColumn(event, column)}>
-              {tasks.map((task, taskIndex) => <TaskCard key={task.id} task={task} column={column} board={board} user={user} index={taskIndex} dragging={dragging === task.id} isDropTarget={dropColumn === column.id && dragging !== task.id} onOpen={() => onOpenTask(task)} onDragStart={(event) => startDrag(event, task)} onDragEnd={() => { setDragging(null); setDropColumn(null) }} onDragOver={(event) => { event.preventDefault(); setDropColumn(column.id) }} onDrop={(event) => dropBeforeTask(event, column.id, task)} onMove={(targetColumnId) => { void moveTask(task.id, targetColumnId, board.columns.find((item) => item.id === targetColumnId)?.tasks.length ?? 0) }} />)}
-              {!tasks.length && !tasksLoading && (query || priority !== 'all' || assignee !== 'all') && <div className="column-empty"><p>Nothing in this filter.</p></div>}
-            </div>
-            <form className="quick-add-form" onSubmit={(event) => { void createTask(column.id, event) }}><label className="sr-only" htmlFor={`quick-add-${column.id}`}>Add a task to {column.name}</label><input id={`quick-add-${column.id}`} name="title" maxLength={180} placeholder="Add a little task…" /><button type="submit" aria-label={`Add task to ${column.name}`}><Plus size={17} /></button></form>
-          </article>
-        })}
-        {addingColumn ? <form className="add-column-card" onSubmit={(event) => { void addColumn(event) }}><div className="add-column-title"><span className="add-ring"><Plus size={17} /></span><strong>A new little list</strong></div><label className="sr-only" htmlFor="new-column-name">Column name</label><input autoFocus id="new-column-name" value={columnName} maxLength={80} onChange={(event) => setColumnName(event.target.value)} placeholder="Give it a name…" /><div className="add-column-actions"><button type="button" onClick={() => { setAddingColumn(false); setColumnName('') }}>Cancel</button><button type="submit" className="button-dark">Add column</button></div></form> : <button className="add-column-button" type="button" onClick={() => setAddingColumn(true)}><span className="add-ring"><Plus size={18} /></span><strong>Add another column</strong></button>}
-      </section>
-    </div>
-    <div className="board-bottom-note"><GripVertical size={15} /> Move cards around to find their next little home <span aria-hidden="true">✳</span></div>
-    <BrandFooterLogo />
-  </main>
+      <div className="board-bottom-note"><GripVertical size={15} /> Move cards around to find their next little home <span aria-hidden="true">✳</span></div>
+      <BrandFooterLogo />
+    </main>
+  )
 }
 
 function PencilIcon() { return <MoreHorizontal size={16} /> }
