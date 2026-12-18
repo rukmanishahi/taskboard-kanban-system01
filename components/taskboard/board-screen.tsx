@@ -2,7 +2,7 @@
 
 import { useState, type DragEvent, type FormEvent } from 'react'
 import useSWR from 'swr'
-import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Circle, GripVertical, MessageCircle, MoreHorizontal, Plus, Search, Settings2, Sparkles, UsersRound, X } from 'lucide-react'
+import { ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Circle, GripVertical, MessageCircle, MoreHorizontal, Plus, Search, Settings2, UsersRound, X } from 'lucide-react'
 import { apiRequest, formatShortDate, initials, isOverdue, swrFetcher, type Board, type BoardColumn, type MemberRole, type Task, type User } from '@/lib/taskboard-client'
 
 type BoardScreenProps = {
@@ -144,7 +144,10 @@ export function BoardScreen({ board, user, role, onOpenTask, onRefresh, onOpenMe
         <div className="board-header-actions"><span className="board-name-chip"><span className="board-name-dot" /> {board.name}</span><button className="icon-button outlined" type="button" onClick={onOpenMembers} aria-label="Manage board members"><UsersRound size={17} /></button></div>
       </div>
       <div className="board-title-row">
-        <div><p className="eyebrow">A LITTLE BIT AT A TIME</p><h1>{board.name.split(' ').slice(0, -1).join(' ')} <em>{board.name.split(' ').slice(-1).join(' ')}</em></h1><p className="board-description">{board.description || 'A lovely place to collect your next steps.'}</p></div>
+        <div>
+          <p className="eyebrow">A LITTLE BIT AT A TIME</p>
+          <h1>{board.name.split(' ').slice(0, -1).join(' ')} <em>{board.name.split(' ').slice(-1).join(' ')}</em></h1>
+        </div>
         <div className="board-title-right"><div className="avatar-stack board-avatar-stack">{board.members.slice(0, 4).map((member) => <span key={member.id} className="avatar-mini" title={member.name}>{initials(member.name)}</span>)}</div><button type="button" className="members-link" onClick={onOpenMembers}>{board.members.length} people <ArrowUpRight size={14} /></button></div>
       </div>
       <div className="board-toolbar">
@@ -166,15 +169,18 @@ export function BoardScreen({ board, user, role, onOpenTask, onRefresh, onOpenMe
             <div className="column-heading">
               {activeRename === column.id ? <form className="rename-column-form" onSubmit={(event) => { void saveColumnName(column.id, index, event) }}><input autoFocus value={renameValue} maxLength={80} onChange={(event) => setRenameValue(event.target.value)} aria-label={`Rename ${column.name}`} /><button type="submit" aria-label="Save column name"><Check size={15} /></button><button type="button" aria-label="Cancel rename" onClick={() => setActiveRename(null)}><X size={15} /></button></form> : <><div className="column-title-wrap"><span className="column-number">{String(index + 1).padStart(2, '0')}</span><h2>{column.name}</h2><span className="column-count">{tasks.length}</span></div><div className="column-menu"><button type="button" aria-label={`Move ${column.name} left`} disabled={index === 0} onClick={() => { void reorderColumn(column, -1) }}><ChevronLeft size={15} /></button><button type="button" aria-label={`Move ${column.name} right`} disabled={index === board.columns.length - 1} onClick={() => { void reorderColumn(column, 1) }}><ChevronRight size={15} /></button><button type="button" aria-label={`Rename ${column.name}`} onClick={() => { setActiveRename(column.id); setRenameValue(column.name) }}><PencilIcon /></button>{role === 'owner' && <button type="button" aria-label={`Delete ${column.name}`} onClick={() => { void deleteColumn(column) }}><X size={15} /></button>}</div></>}
             </div>
-            <div className="column-subline"><span>{tasks.length === 0 ? 'Fresh canvas' : `${tasks.length} little ${tasks.length === 1 ? 'step' : 'steps'}`}</span><span className="column-progress"><i style={{ width: `${Math.min(100, tasks.length * 18)}%` }} /></span></div>
+            <div className="column-subline">
+              {tasks.length > 0 && <span>{`${tasks.length} little ${tasks.length === 1 ? 'step' : 'steps'}`}</span>}
+              <span className="column-progress"><i style={{ width: `${Math.min(100, tasks.length * 18)}%` }} /></span>
+            </div>
             <div className="task-stack" onDragOver={(event) => { event.preventDefault(); setDropColumn(column.id) }} onDrop={(event) => dropOnColumn(event, column)}>
               {tasks.map((task, taskIndex) => <TaskCard key={task.id} task={task} column={column} board={board} user={user} index={taskIndex} dragging={dragging === task.id} isDropTarget={dropColumn === column.id && dragging !== task.id} onOpen={() => onOpenTask(task)} onDragStart={(event) => startDrag(event, task)} onDragEnd={() => { setDragging(null); setDropColumn(null) }} onDragOver={(event) => { event.preventDefault(); setDropColumn(column.id) }} onDrop={(event) => dropBeforeTask(event, column.id, task)} onMove={(targetColumnId) => { void moveTask(task.id, targetColumnId, board.columns.find((item) => item.id === targetColumnId)?.tasks.length ?? 0) }} />)}
-              {!tasks.length && !tasksLoading && <div className="column-empty"><span className="empty-dot"><Sparkles size={14} /></span><p>{query || priority !== 'all' || assignee !== 'all' ? 'Nothing in this filter.' : 'A fresh canvas. Add your first little step.'}</p></div>}
+              {!tasks.length && !tasksLoading && (query || priority !== 'all' || assignee !== 'all') && <div className="column-empty"><p>Nothing in this filter.</p></div>}
             </div>
             <form className="quick-add-form" onSubmit={(event) => { void createTask(column.id, event) }}><label className="sr-only" htmlFor={`quick-add-${column.id}`}>Add a task to {column.name}</label><input id={`quick-add-${column.id}`} name="title" maxLength={180} placeholder="Add a little task…" /><button type="submit" aria-label={`Add task to ${column.name}`}><Plus size={17} /></button></form>
           </article>
         })}
-        {addingColumn ? <form className="add-column-card" onSubmit={(event) => { void addColumn(event) }}><div className="add-column-title"><span className="add-ring"><Plus size={17} /></span><strong>A new little list</strong></div><label className="sr-only" htmlFor="new-column-name">Column name</label><input autoFocus id="new-column-name" value={columnName} maxLength={80} onChange={(event) => setColumnName(event.target.value)} placeholder="Give it a name…" /><div className="add-column-actions"><button type="button" onClick={() => { setAddingColumn(false); setColumnName('') }}>Cancel</button><button type="submit" className="button-dark">Add column</button></div></form> : <button className="add-column-button" type="button" onClick={() => setAddingColumn(true)}><span className="add-ring"><Plus size={18} /></span><strong>Add another column</strong><small>Make space for another step</small></button>}
+        {addingColumn ? <form className="add-column-card" onSubmit={(event) => { void addColumn(event) }}><div className="add-column-title"><span className="add-ring"><Plus size={17} /></span><strong>A new little list</strong></div><label className="sr-only" htmlFor="new-column-name">Column name</label><input autoFocus id="new-column-name" value={columnName} maxLength={80} onChange={(event) => setColumnName(event.target.value)} placeholder="Give it a name…" /><div className="add-column-actions"><button type="button" onClick={() => { setAddingColumn(false); setColumnName('') }}>Cancel</button><button type="submit" className="button-dark">Add column</button></div></form> : <button className="add-column-button" type="button" onClick={() => setAddingColumn(true)}><span className="add-ring"><Plus size={18} /></span><strong>Add another column</strong></button>}
       </section>
     </div>
     <div className="board-bottom-note"><GripVertical size={15} /> Move cards around to find their next little home <span aria-hidden="true">✳</span></div>
@@ -188,7 +194,7 @@ function TaskCard({ task, column, board, user, index, dragging, isDropTarget, on
   const owner = board.members.find((member) => member.id === task.assigneeId)
   return <article className={`task-card task-card-${index % 4} ${dragging ? 'is-dragging' : ''} ${isDropTarget ? 'drop-target' : ''} ${overdue ? 'task-overdue' : ''}`} draggable onDragStart={onDragStart} onDragEnd={onDragEnd} onDragOver={onDragOver} onDrop={onDrop}>
     {overdue && <span className="overdue-burst">LATE</span>}
-    <div className="task-card-top"><span className={`priority-tag priority-${task.priority}`}><span /> {task.priority}</span><button className="task-open-arrow" type="button" onClick={onOpen} aria-label={`Open task ${task.title}`}><ArrowUpRight size={16} /></button></div>
+    <div className="task-card-top"><span className={`priority-tag priority-${task.priority}`}>{task.priority}</span><button className="task-open-arrow" type="button" onClick={onOpen} aria-label={`Open task ${task.title}`}><ArrowUpRight size={16} /></button></div>
     <button type="button" className="task-title-button" onClick={onOpen}><h3>{task.title}</h3>{task.description && <p>{task.description}</p>}</button>
     <div className="task-card-meta"><span className={`task-date ${overdue ? 'date-overdue' : ''}`}><CalendarDays size={13} />{formatShortDate(task.dueDate)}</span><span className="task-meta-spacer" /><span className="task-comment-hint"><MessageCircle size={13} /></span>{owner ? <span className="avatar-mini task-avatar" title={owner.name}>{initials(owner.name)}</span> : <span className="avatar-mini task-avatar unassigned-avatar" title="Unassigned"><Circle size={12} /></span>}</div>
     <label className="mobile-move-select"><span>Move to</span><select value={column.id} aria-label={`Move ${task.title} to another column`} onChange={(event) => onMove(Number(event.target.value))}>{board.columns.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select><ChevronDown size={13} /></label>
