@@ -184,6 +184,7 @@ export function BoardScreen({ board, user, role, onOpenTask, onRefresh, onOpenMe
       </section>
     </div>
     <div className="board-bottom-note"><GripVertical size={15} /> Move cards around to find their next little home <span aria-hidden="true">✳</span></div>
+    <BrandFooterLogo />
   </main>
 }
 
