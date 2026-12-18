@@ -54,7 +54,6 @@ export function DashboardScreen({ user, boards, loading, onOpenBoard, onRefresh,
       <div className="dashboard-hero">
         <div className="hero-copy">
           <h1>Your <em>boards.</em></h1>
-          <p>Little plans, big ideas, and everything in between.</p>
         </div>
         <div className="hero-doodle" aria-hidden="true" />
       </div>
@@ -78,14 +77,14 @@ export function DashboardScreen({ user, boards, loading, onOpenBoard, onRefresh,
               </article>)}
               <button className="board-card board-card-add" type="button" onClick={() => { setEditing(null); setModalOpen(true) }}><span className="add-ring"><Plus size={22} /></span><strong>Start something<br />lovely</strong><span>Make a new board</span></button>
             </div>
-          ) : <div className="empty-boards"><div className="empty-star">✳</div><h3>{filter === 'shared' ? 'No shared boards just yet' : 'Your next good idea starts here'}</h3><p>Create a board to give all those little plans a home.</p><button className="button-dark" type="button" onClick={() => { setEditing(null); setModalOpen(true) }}><Plus size={17} /> Create a board</button></div>}
+          ) : <div className="empty-boards"><div className="empty-star">✳</div><h3>{filter === 'shared' ? 'No shared boards just yet' : 'Your next good idea starts here'}</h3><button className="button-dark" type="button" onClick={() => { setEditing(null); setModalOpen(true) }}><Plus size={17} /> Create a board</button></div>}
         </div>
         <aside className="quick-panel">
           <div className="quick-panel-header"><span className="quick-panel-spark">✳</span><div><h2>Pick up where<br />you left off</h2></div></div>
           <div className="quick-links">
-            <button type="button" onClick={() => onQuickLink('due')}><span className="quick-icon quick-icon-pink"><Clock3 size={16} /></span><span><strong>Due soon</strong><small>See what needs a little love</small></span><span className="quick-arrow"><ArrowRight size={16} /></span></button>
-            <button type="button" onClick={() => onQuickLink('mine')}><span className="quick-icon quick-icon-yellow"><UserRoundCheck size={16} /></span><span><strong>Assigned to me</strong><small>Your next little wins</small></span><span className="quick-arrow"><ArrowRight size={16} /></span></button>
-            <button type="button" onClick={() => onQuickLink('recent')}><span className="quick-icon quick-icon-blue"><ArrowDownRight size={16} /></span><span><strong>Recently moved</strong><small>See what&apos;s in motion</small></span><span className="quick-arrow"><ArrowRight size={16} /></span></button>
+            <button type="button" onClick={() => onQuickLink('due')}><span className="quick-icon quick-icon-pink"><Clock3 size={16} /></span><span><strong>Due soon</strong></span><span className="quick-arrow"><ArrowRight size={16} /></span></button>
+            <button type="button" onClick={() => onQuickLink('mine')}><span className="quick-icon quick-icon-yellow"><UserRoundCheck size={16} /></span><span><strong>Assigned to me</strong></span><span className="quick-arrow"><ArrowRight size={16} /></span></button>
+            <button type="button" onClick={() => onQuickLink('recent')}><span className="quick-icon quick-icon-blue"><ArrowDownRight size={16} /></span><span><strong>Recently moved</strong></span><span className="quick-arrow"><ArrowRight size={16} /></span></button>
           </div>
         </aside>
       </section>

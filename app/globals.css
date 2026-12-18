@@ -73,8 +73,6 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; letter-spacing: -.05
 .auth-art-yellow { width: 290px; height: 210px; right: 4%; top: 29%; border-radius: 37px; background: var(--butter); transform: rotate(-13deg); }
 .auth-art-blue { width: 220px; height: 220px; right: 10%; bottom: 4%; border-radius: 50%; background: var(--blue); animation-delay: -2s; }
 .auth-art-pink { width: 150px; height: 150px; right: 29%; top: 60%; border-radius: 42px; background: var(--pink); transform: rotate(24deg); animation-delay: -4s; }
-.auth-note { position: absolute; right: 12%; bottom: 14%; display: flex; align-items: center; gap: 10px; color: #37332c; font-weight: 600; font-size: 15px; line-height: 1.1; transform: rotate(-8deg); }
-.note-spark { color: #bd558f; font-size: 34px; }
 @keyframes floaty { 0%,100% { translate: 0 0; } 50% { translate: 0 -11px; } }
 
 /* Dashboard */
@@ -88,7 +86,6 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; letter-spacing: -.05
 .tiny-spark { font-size: 16px; }
 .hero-copy h1 { margin: 0; font-size: clamp(52px, 6.5vw, 82px); line-height: .94; letter-spacing: -5px; font-weight: 700; }
 .hero-copy h1 em { color: #252117; }
-.hero-copy > p:last-child { margin: 15px 0 0; color: #63552d; font-size: 15px; }
 .hero-doodle { position: relative; width: 210px; height: 135px; margin-right: 4%; }
 .doodle-circle { position: absolute; right: 30px; top: 0; width: 102px; height: 102px; border: 2px solid rgba(17,17,17,.75); border-radius: 50%; background: var(--sage); transform: rotate(14deg); }
 .doodle-star { position: absolute; right: 105px; top: -10px; font-size: 43px; animation: twinkle 4s ease-in-out infinite; }
@@ -142,7 +139,6 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; letter-spacing: -.05
 .empty-boards { display: flex; flex-direction: column; align-items: center; border: 1px dashed rgba(17,17,17,.3); border-radius: 31px; padding: 36px 20px; text-align: center; }
 .empty-star { display: grid; width: 52px; height: 52px; place-items: center; border-radius: 50%; background: var(--pink); font-size: 27px; }
 .empty-boards h3 { margin: 14px 0 5px; font-size: 20px; letter-spacing: -.6px; }
-.empty-boards p { max-width: 250px; margin: 0 0 17px; color: #665a3b; font-size: 13px; line-height: 1.45; }
 .empty-boards .button-dark { min-height: 43px; }
 .board-loading { padding: 38px 0; color: #665a3b; }
 .quick-panel { position: sticky; top: 25px; overflow: hidden; border: 1px solid rgba(17,17,17,.12); border-radius: 34px; padding: 22px 21px 16px; background: var(--sage); box-shadow: 0 9px 0 rgba(17,17,17,.06); transform: rotate(.7deg); }
@@ -157,9 +153,7 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; letter-spacing: -.05
 .quick-icon-pink { background: var(--pink); }
 .quick-icon-yellow { background: var(--butter); }
 .quick-icon-blue { background: var(--blue); }
-.quick-links strong, .quick-links small { display: block; }
-.quick-links strong { font-size: 12px; }
-.quick-links small { margin-top: 2px; color: #6e715e; font-size: 10px; }
+.quick-links strong { display: block; font-size: 12px; }
 .quick-arrow { display: grid; width: 27px; height: 27px; place-items: center; border-radius: 50%; background: rgba(255,255,255,.5); }
 .quick-footer { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 14px; color: #3e472b; font-size: 10px; font-weight: 600; }
 
@@ -518,12 +512,10 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; letter-spacing: -.05
   .auth-art-yellow { top: 11%; right: -112px; width: 190px; height: 170px; opacity: .64; }
   .auth-art-blue { right: -88px; bottom: 18%; width: 165px; height: 165px; opacity: .6; }
   .auth-art-pink { right: -29px; top: 43%; width: 100px; height: 100px; opacity: .56; }
-  .auth-note { display: none; }
   .demo-hint { align-items: flex-start; flex-direction: column; gap: 4px; }
   .dashboard-screen { padding: 18px 17px 112px; }
   .dashboard-hero { margin: 43px 0 32px; }
   .hero-copy h1 { font-size: 58px; letter-spacing: -3.8px; }
-  .hero-copy > p:last-child { max-width: 260px; font-size: 13px; line-height: 1.4; }
   .hero-doodle { position: absolute; right: -5px; top: -1px; width: 105px; height: 92px; margin: 0; transform: scale(.74); transform-origin: top right; }
   .doodle-circle { right: 0; }
   .doodle-star { right: 76px; }
