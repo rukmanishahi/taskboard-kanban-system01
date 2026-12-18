@@ -61,7 +61,6 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
           {!registering && <button type="button" className="demo-hint" onClick={() => { setEmail('riley@taskboard.dev'); setPassword('taskboard123') }}>Try the sample workspace <span>riley@taskboard.dev · taskboard123</span></button>}
         </div>
       </section>
-      <div className="auth-note" aria-hidden="true"><span>one thing<br />at a time</span><span className="note-spark">✳</span></div>
     </main>
   )
 }
