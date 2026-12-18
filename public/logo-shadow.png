@@ -2,7 +2,7 @@ export function BrandFooterLogo() {
   return (
     <footer className="taskboard-footer-logo" aria-label="Creator signature">
       <img
-        src="/logo_shadow.png"
+        src="logo_shadow.png"
         alt="by Rukmani Shahi"
         className="taskboard-footer-logo-img"
       />
