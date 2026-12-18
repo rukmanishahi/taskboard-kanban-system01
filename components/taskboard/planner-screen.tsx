@@ -159,4 +159,5 @@ export function PlannerScreen({ board, user, quickFilter, onOpenTask, onBackToBo
       )}
     </section>
   </main>
+  <BrandFooterLogo />
 }
